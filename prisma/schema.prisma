@@ -8,42 +8,42 @@ datasource db {
 }
 
 
+model Application {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  program   String
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+}
+
 model User {
-  // basic user details
-  id          String            @id @unique @default(uuid())
-  roll_number Int?              @unique
-  name        String
-  email       String            @unique
-  password    String
-  role        user_role         @default(MEMBER)
-  branch      branch_options?
-  batch       String?
-  position    position_options?
-  department  cell_dept[]
-  joined      DateTime          @default(now())
-  imageURL    String?
-  linkedIn    String?
-  github      String?
-  instagram   String?
+  id                  String            @id @unique @default(uuid())
+  roll_number         Int?              @unique
+  name                String
+  email               String            @unique
+  password            String
+  role                user_role         @default(MEMBER)
+  branch              branch_options?
+  batch               String?
+  position            position_options?
+  department          cell_dept[]
+  joined              DateTime          @default(now())
+  imageURL            String?
+  linkedIn            String?
+  github              String?
+  instagram           String?
 
-  // notices
-  notices Notice[] @relation(name: "notice-posted")
-
-  // events
-  events_created      Events[] @relation("event_creator")
-  events_participated Events[] @relation(name: "event_participant")
-  first_prize         Events[] @relation(name: "first_prize")
-  second_prize        Events[] @relation(name: "second_prize")
-  third_prize         Events[] @relation(name: "third_prize")
-
-
-  // workshops
-  workshops_created Workshop[] @relation(name: "workshop-creator")
-
-  // startup ideas & discussion
-  ideas_posted   StartupIdea[]
-  idea_comments  IdeaComment[]
-  idea_upvotes   IdeaUpvote[]
+  notices             Notice[]          @relation(name: "notice-posted")
+  events_created      Events[]          @relation("event_creator")
+  events_participated Events[]          @relation(name: "event_participant")
+  first_prize         Events[]          @relation(name: "first_prize")
+  second_prize        Events[]          @relation(name: "second_prize")
+  third_prize         Events[]          @relation(name: "third_prize")
+  workshops_created   Workshop[]        @relation(name: "workshop-creator")
+  ideas_posted        StartupIdea[]
+  idea_comments       IdeaComment[]
+  idea_upvotes        IdeaUpvote[]
 }
 
 model Notice {
@@ -59,81 +59,72 @@ model Notice {
   postedBy  User       @relation(name: "notice-posted", fields: [user_id], references: [id])
 }
 
-// Events -> Upcoming, Current, Past (filtered by status)
 model Events {
-  event_id              String       @id @default(uuid())
-  eventName             String       @unique
-  conductedBy           String
-  conductedOn           DateTime
-  registration_deadline DateTime
-  venue                 String
-  description           String
-  prize                 String?
-  imageURL              String?
-  status                event_status @default(UPCOMING)
-  creator_id            String
-  min_team_size         Int          @default(1)
-  max_team_size         Int          @default(1)
-  is_team_event         Boolean      @default(false)
+  event_id                   String       @id @default(uuid())
+  eventName                  String       @unique
+  conductedBy                String
+  conductedOn                DateTime
+  registration_deadline      DateTime
+  venue                      String
+  description                String
+  prize                      String?
+  imageURL                   String?
+  status                     event_status @default(UPCOMING)
+  creator_id                 String
+  min_team_size              Int          @default(1)
+  max_team_size              Int          @default(1)
+  is_team_event              Boolean      @default(false)
 
-  first_prize_id  String?
-  second_prize_id String?
-  third_prize_id  String?
+  first_prize_id             String?
+  second_prize_id            String?
+  third_prize_id             String?
 
-  // for outside college participants
-  first_prize_name  String?
-  second_prize_name String?
-  third_prize_name  String?
+  first_prize_name           String?
+  second_prize_name          String?
+  third_prize_name           String?
 
-  users_participated User[] @relation(name: "event_participant")
-
-  createdBy    User  @relation("event_creator", fields: [creator_id], references: [id])
-  first_prize  User? @relation(name: "first_prize", fields: [first_prize_id], references: [id])
-  second_prize User? @relation(name: "second_prize", fields: [second_prize_id], references: [id])
-  third_prize  User? @relation(name: "third_prize", fields: [third_prize_id], references: [id])
-
-  // alternate registration strategy
   external_registration_link String?
+
+  users_participated         User[]       @relation(name: "event_participant")
+  createdBy                  User         @relation("event_creator", fields: [creator_id], references: [id])
+  first_prize                User?        @relation(name: "first_prize", fields: [first_prize_id], references: [id])
+  second_prize               User?        @relation(name: "second_prize", fields: [second_prize_id], references: [id])
+  third_prize                User?        @relation(name: "third_prize", fields: [third_prize_id], references: [id])
 }
 
-
-// Workshop Tracker (admin & super admin only)
-// Designed as an admin checklist/tracker — exportable to CSV
 model Workshop {
-  workshop_id    String          @id @default(uuid())
-  workshop_name  String
-  description    String?
-  primary_lead   String          // name of the person leading this workshop
-  date           DateTime
-  venue          String?
-  status         workshop_status @default(PENDING)
-  speaker        String?         // external or internal speaker name
-  budget         Float?          // estimated budget
-  expected_count Int?            // expected number of attendees
-  doc_link       String?         // Google Doc / Notion link for planning
+  workshop_id        String          @id @default(uuid())
+  workshop_name      String
+  description        String?
+  primary_lead       String
+  date               DateTime
+  venue              String?
+  status             workshop_status @default(PENDING)
+  speaker            String?
+  budget             Float?
+  expected_count     Int?
+  doc_link           String?
 
-  // admin checklist
-  noc_obtained       Boolean @default(false) // No Objection Certificate
-  room_booked        Boolean @default(false)
-  gate_pass_done     Boolean @default(false)
-  refreshments_done  Boolean @default(false)
-  poster_ready       Boolean @default(false)
-  social_media_done  Boolean @default(false) // posted on socials
-  feedback_collected Boolean @default(false)
+  noc_obtained       Boolean         @default(false)
+  room_booked        Boolean         @default(false)
+  gate_pass_done     Boolean         @default(false)
+  refreshments_done  Boolean         @default(false)
+  poster_ready       Boolean         @default(false)
+  social_media_done  Boolean         @default(false)
+  feedback_collected Boolean         @default(false)
 
-  remarks    String? // any notes from admin
-  creator_id String
-  created_at DateTime @default(now())
-  updated_at DateTime @default(now()) @updatedAt
+  remarks            String?
+  creator_id         String
+  created_at         DateTime        @default(now())
+  updated_at         DateTime        @default(now()) @updatedAt
 
-  createdBy User @relation(name: "workshop-creator", fields: [creator_id], references: [id])
+  createdBy          User            @relation(name: "workshop-creator", fields: [creator_id], references: [id])
 }
 
-// Discussion and Startup Ideas
 model StartupIdea {
   idea_id    String        @id @default(uuid())
   title      String
-  pitch      String // elevator pitch / description
+  pitch      String
   category   idea_category @default(OTHER)
   stage      idea_stage    @default(IDEA)
   author_id  String
@@ -141,64 +132,61 @@ model StartupIdea {
   is_active  Boolean       @default(true)
   created_at DateTime      @default(now())
 
-  author   User          @relation(fields: [author_id], references: [id])
-  comments IdeaComment[]
-  upvotes  IdeaUpvote[]
+  author     User          @relation(fields: [author_id], references: [id])
+  comments   IdeaComment[]
+  upvotes    IdeaUpvote[]
 }
 
 model IdeaComment {
-  comment_id String   @id @default(uuid())
+  comment_id String        @id @default(uuid())
   body       String
   idea_id    String
   author_id  String
-  parent_id  String? // null = top-level comment, set for replies
-  created_at DateTime @default(now())
+  parent_id  String?
+  created_at DateTime      @default(now())
 
-  idea    StartupIdea  @relation(fields: [idea_id], references: [idea_id])
-  author  User         @relation(fields: [author_id], references: [id])
-  parent  IdeaComment? @relation("comment-replies", fields: [parent_id], references: [comment_id])
-  replies IdeaComment[] @relation("comment-replies")
+  idea       StartupIdea   @relation(fields: [idea_id], references: [idea_id])
+  author     User          @relation(fields: [author_id], references: [id])
+  parent     IdeaComment?  @relation("comment-replies", fields: [parent_id], references: [comment_id])
+  replies    IdeaComment[] @relation("comment-replies")
 }
 
 model IdeaUpvote {
-  id        String   @id @default(uuid())
-  idea_id   String
-  user_id   String
-  created_at DateTime @default(now())
+  id         String      @id @default(uuid())
+  idea_id    String
+  user_id    String
+  created_at DateTime    @default(now())
 
-  idea StartupIdea @relation(fields: [idea_id], references: [idea_id])
-  user User        @relation(fields: [user_id], references: [id])
+  idea       StartupIdea @relation(fields: [idea_id], references: [idea_id])
+  user       User        @relation(fields: [user_id], references: [id])
 
-  @@unique([idea_id, user_id]) // one upvote per user per idea
+  @@unique([idea_id, user_id])
 }
 
-// Achievements
 model Achievement {
-  id          Int      @id @default(autoincrement())
+  id          Int       @id @default(autoincrement())
   title       String
   description String?
-  category    String? // e.g. "Competition Win", "Startup Funded", "Incubation"
-  achiever    String? // name of person/team
+  category    String?
+  achiever    String?
   imageURL    String?
   date        DateTime?
-  created_at  DateTime @default(now())
+  created_at  DateTime  @default(now())
 }
 
-// Sponsors
 model Sponsor {
   id        String   @id @default(cuid())
   name      String
-  event     String? // which event they sponsored, if any
-  link      String? // Optional Link
-  about     String? // Optional About
-  imageUrl  String? // for logos
+  event     String?
+  link      String?
+  about     String?
+  imageUrl  String?
   year      Int?
   is_active Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
-// Gallery and images
 model Album {
   id        String        @id @default(cuid())
   name      String        @unique
@@ -207,16 +195,13 @@ model Album {
 }
 
 model AlbumImages {
-  id      String @id @default(cuid())
+  id      String  @id @default(cuid())
   url     String
   caption String?
   albumId String
-  album   Album  @relation(fields: [albumId], references: [id])
+  album   Album   @relation(fields: [albumId], references: [id])
 }
 
-
-
-// Contact Us form submissions
 model ContactMessage {
   id         String    @id @default(uuid())
   name       String
@@ -228,9 +213,6 @@ model ContactMessage {
   created_at DateTime  @default(now())
 }
 
-
-
-// Temporary key value store (site config, hero text, social links, etc.)
 model KeyValue {
   id        String   @id @default(uuid())
   key       String   @unique
@@ -244,7 +226,7 @@ model KeyValue {
 // ============================================================
 
 enum user_role {
-  SUPER_ADMIN // exactly 1, enforced at app layer
+  SUPER_ADMIN
   ADMIN
   MEMBER
   EXTERNAL
@@ -323,4 +305,3 @@ enum notice_cat {
   Achievement
   Urgent
 }
-
