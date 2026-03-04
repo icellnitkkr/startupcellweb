@@ -1,5 +1,5 @@
 # 🚀 Startup Cell Web
-Official Website of the College Start-Up Cell. Built to manage events, workshops, startup ideas, and showcase our 3D-interactive campus initiatives.
+Official Website of the College Start-Up Cell. Built to manage events, workshops and startup ideas.
 
 ---
 
