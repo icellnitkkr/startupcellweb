@@ -1,8 +1,56 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+
+interface Star {
+    id: number;
+    width: string;
+    height: string;
+    top: string;
+    left: string;
+    initialOpacity: number;
+    animateOpacity: number[];
+    duration: number;
+}
+
+interface GoldParticle extends Star {
+    xOffset: number; // Gold particles need this for their "sway"
+}
 
 export default function Background() {
+    const [stars, setStars] = useState<Star[]>([]);
+    const [goldDust, setGoldDust] = useState<GoldParticle[]>([]);
+    useEffect(() => {
+        // Generate Star Particles
+        const generatedStars = [...Array(50)].map((_, i) => ({
+            id: i,
+            width: Math.random() * 2 + 1 + 'px',
+            height: Math.random() * 2 + 1 + 'px',
+            top: Math.random() * 100 + '%',
+            left: Math.random() * 100 + '%',
+            initialOpacity: Math.random() * 0.5 + 0.1,
+            animateOpacity: [Math.random() * 0.5 + 0.1, Math.random() * 0.8 + 0.4, Math.random() * 0.5 + 0.1],
+            duration: Math.random() * 3 + 2,
+        }));
+
+        // Generate Gold Dust Particles
+        const generatedGold = [...Array(30)].map((_, i) => ({
+            id: i,
+            width: Math.random() * 3 + 1 + 'px',
+            height: Math.random() * 3 + 1 + 'px',
+            top: Math.random() * 100 + '%',
+            left: Math.random() * 100 + '%',
+            initialOpacity: Math.random() * 0.6 + 0.2,
+            xOffset: Math.random() * 10 - 5,
+            duration: Math.random() * 4 + 3,
+            animateOpacity: [0.2, 0.8, 0.2],
+        }));
+
+        setStars(generatedStars);
+        setGoldDust(generatedGold);
+    }, []);
+
     return (
         <div className="fixed inset-0 z-[-1] bg-[#0a0f16] overflow-hidden">
             {/* Dynamic gradients mimicking dust/glow */}
@@ -10,22 +58,22 @@ export default function Background() {
             <div className="absolute bottom-1/4 left-1/4 w-[400px] h-[400px] bg-yellow-500/10 rounded-full blur-[120px] mix-blend-screen" />
 
             {/* Subtle Star Particles */}
-            {[...Array(50)].map((_, i) => (
+            {stars.map((star) => (
                 <motion.div
-                    key={i}
+                    key={`star-${star.id}`}
                     className="absolute bg-white rounded-full"
                     style={{
-                        width: Math.random() * 2 + 1 + 'px',
-                        height: Math.random() * 2 + 1 + 'px',
-                        top: Math.random() * 100 + '%',
-                        left: Math.random() * 100 + '%',
-                        opacity: Math.random() * 0.5 + 0.1,
+                        width: star.width,
+                        height: star.height,
+                        top: star.top,
+                        left: star.left,
+                        opacity: star.initialOpacity,
                     }}
                     animate={{
-                        opacity: [Math.random() * 0.5 + 0.1, Math.random() * 0.8 + 0.4, Math.random() * 0.5 + 0.1],
+                        opacity: star.animateOpacity,
                     }}
                     transition={{
-                        duration: Math.random() * 3 + 2,
+                        duration: star.duration,
                         repeat: Infinity,
                         ease: "easeInOut"
                     }}
@@ -33,24 +81,24 @@ export default function Background() {
             ))}
 
             {/* Gold Dust Particles */}
-            {[...Array(30)].map((_, i) => (
+            {goldDust.map((gold) => (
                 <motion.div
-                    key={`gold-${i}`}
+                    key={`gold-${gold.id}`}
                     className="absolute bg-yellow-500 rounded-full blur-[1px]"
                     style={{
-                        width: Math.random() * 3 + 1 + 'px',
-                        height: Math.random() * 3 + 1 + 'px',
-                        top: Math.random() * 100 + '%',
-                        left: Math.random() * 100 + '%',
-                        opacity: Math.random() * 0.6 + 0.2,
+                        width: gold.width,
+                        height: gold.height,
+                        top: gold.top,
+                        left: gold.left,
+                        opacity: gold.initialOpacity,
                     }}
                     animate={{
                         y: [0, -20, 0],
-                        x: [0, Math.random() * 10 - 5, 0],
-                        opacity: [0.2, 0.8, 0.2],
+                        x: [0, gold.xOffset, 0],
+                        opacity: gold.animateOpacity,
                     }}
                     transition={{
-                        duration: Math.random() * 4 + 3,
+                        duration: gold.duration,
                         repeat: Infinity,
                         ease: "easeInOut"
                     }}
