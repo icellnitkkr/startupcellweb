@@ -1,21 +1,40 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
 # Dependencies
 node_modules/
 
-# Environment
-.env
-.env.local
-
-# Next.js
+# Next.js Build Output
 .next/
 out/
-
-# Build
-dist/
 build/
+dist/
+.vercel
 
-# Logs
+# Environment Variables (Keep these safe!)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+
+# Prisma (Custom generated clients)
+/src/generated/prisma
+
+# Testing
+coverage/
+
+# Logs & Debug
 logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
 # TypeScript
 *.tsbuildinfo
+next-env.d.ts
+
+# OS / Misc
+.DS_Store
