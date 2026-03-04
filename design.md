@@ -18,6 +18,7 @@ Pages:
 
 our members
 Discussion and Startup Ideas
+Workshop Tracker (admin & super admin only)
 admin and super admin
 
 

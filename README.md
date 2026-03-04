@@ -3,7 +3,7 @@ Official Website of Start-Up Cell
 
 ## Tech Stack
 - NextJS + TSX
-- MongoDB
+- PostgreSQL
 - Redis
 - Firebase
 - Three.js
