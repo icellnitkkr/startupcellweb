@@ -7,30 +7,11 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Public-facing team member profiles (for "Our Members" / About Us page)
-model StartupCellMember {
-  id          String            @id @unique @default(uuid())
-  name        String
-  email       String?
-  roll_number Int?
-  department  cell_dept[]
-  role        String?
-  position    position_options?
-  description String?
-  imageURL    String?
-  linkedIn    String?
-  github      String?
-  instagram   String?
-  twitter     String?
-  branch      branch_options?
-  batch       String?
-  joined      DateTime          @default(now())
-}
 
 model User {
   // basic user details
   id          String            @id @unique @default(uuid())
-  roll_number Int               @unique
+  roll_number Int?              @unique
   name        String
   email       String            @unique
   password    String
@@ -49,7 +30,7 @@ model User {
   notices Notice[] @relation(name: "notice-posted")
 
   // events
-  events_created      Events[]
+  events_created      Events[] @relation("event_creator")
   events_participated Events[] @relation(name: "event_participant")
   first_prize         Events[] @relation(name: "first_prize")
   second_prize        Events[] @relation(name: "second_prize")
@@ -71,11 +52,11 @@ model Notice {
   body      String
   postedOn  DateTime   @default(now())
   category  notice_cat
-  userID    String
+  user_id   String
   link      String?
   is_active Boolean    @default(true)
   is_pinned Boolean    @default(false)
-  postedBy  User       @relation(name: "notice-posted", fields: [userID], references: [id])
+  postedBy  User       @relation(name: "notice-posted", fields: [user_id], references: [id])
 }
 
 // Events -> Upcoming, Current, Past (filtered by status)
@@ -106,7 +87,7 @@ model Events {
 
   users_participated User[] @relation(name: "event_participant")
 
-  createdBy    User  @relation(fields: [creator_id], references: [id])
+  createdBy    User  @relation("event_creator", fields: [creator_id], references: [id])
   first_prize  User? @relation(name: "first_prize", fields: [first_prize_id], references: [id])
   second_prize User? @relation(name: "second_prize", fields: [second_prize_id], references: [id])
   third_prize  User? @relation(name: "third_prize", fields: [third_prize_id], references: [id])
