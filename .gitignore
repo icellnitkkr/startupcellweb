@@ -1,13 +1,9 @@
 # Dependencies
 node_modules/
-package-lock.json
 
 # Environment
 .env
 .env.local
-
-# Prisma
-prisma/migrations/
 
 # Next.js
 .next/
@@ -16,3 +12,10 @@ out/
 # Build
 dist/
 build/
+
+# Logs
+logs
+*.log
+
+# TypeScript
+*.tsbuildinfo
