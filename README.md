@@ -1,47 +1,86 @@
-# startupcellweb
-Official Website of Start-Up Cell
+# 🚀 Startup Cell Web
+Official Website of the College Start-Up Cell. Built to manage events, workshops, startup ideas, and showcase our 3D-interactive campus initiatives.
 
-## Tech Stack
-- NextJS + TSX
-- PostgreSQL
-- Redis
-- Firebase
-- Three.js
-- Cloudinary/s3 buckets
-- Gimpart (3D modelling)
+---
 
-Run DB
+## 🛠 Tech Stack
+- **Framework:** Next.js (App Router) + TSX
+- **Database:** PostgreSQL (via Prisma ORM)
+- **Caching & Key-Value:** Redis
+- **Authentication:** Firebase
+- **Storage:** Cloudinary / AWS S3
+- **3D Interactive:** Three.js
+- **3D Modeling:** Gimpart
 
-# 1. Start the local PostgreSQL container
-`docker compose up -d`
+---
 
-# 2. Run migrations to build the database tables
-`pnpm run db:migrate --name init`
+## 📋 Prerequisites
+Before you begin, ensure you have the following installed on your machine:
+* [Node.js](https://nodejs.org/) (v18 or higher)
+* [pnpm](https://pnpm.io/) (v9.x) - **Strictly required**. Do not use `npm` or `yarn`.
+* [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for local database)
 
-# 3. Seed the database with initial dummy data and users
-`pnpm run db:seed`
+---
 
-# 4. (Optional) Open Prisma Studio to view the data visually
-`pnpm run db:studio`
+## 💻 Local Development Setup
 
-Typecheck
+### 1. Install Dependencies
+Clone the repository and install the required packages. *(Note: Our `preinstall` script will actively block `npm` or `yarn` to prevent lockfile conflicts).*
 
-`pnpm run typecheck`
+```bash
+pnpm install
+```
 
-Run development server
+### 2. Environment Variables
+Create a .env file in the root directory and add your local database connection string:
 
-`pnpm run dev`
+```bash
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/startupcelldb?schema=public"
+```
 
-Scripts
+### 3. Database Setup
+Make sure Docker is running on your machine, then execute the following commands to spin up PostgreSQL and seed the database:
 
-`pnpm run db:generate` - Generates the Prisma Client (run this if you pull new schema changes from GitHub).
+```bash
+# Start the local PostgreSQL container
+docker compose up -d
 
-`pnpm run db:migrate` - Applies your schema changes to the local database.
+# Run migrations to build the database tables
+pnpm run db:migrate --name init
 
-`pnpm run db:push` - Pushes schema state directly to the database without generating a migration history (useful for quick local prototyping).
+# Seed the database with initial dummy data and users
+pnpm run db:seed
 
-`pnpm run db:seed` - Populates the database using prisma/seed.ts.
+# (Optional) Open Prisma Studio to view the data visually in your browser
+pnpm run db:studio
+```
 
-`pnpm run db:reset` - Drops the database, applies all migrations, and re-runs the seed script.
 
-`pnpm run typecheck` - Runs the TypeScript compiler to catch type errors without building the app.
+### 4. Code Quality & Type Checking
+Before committing your code or opening a Pull Request, ensure there are no TypeScript errors.
+
+```bash
+pnpm run typecheck
+```
+
+### 5. Start the Development Server
+Fire up the frontend:
+
+```bash
+pnpm run dev
+```
+
+Navigate to http://localhost:3000 to see the application running.
+
+## 📜 Available Scripts
+
+| Command | Description |
+| :--- | :--- |
+| `pnpm run dev` | Starts the Next.js local development server. |
+| `pnpm run typecheck` | Runs the TypeScript compiler to catch errors without building. |
+| `pnpm run db:generate` | Generates the Prisma Client (run this if you pull schema changes). |
+| `pnpm run db:migrate` | Applies your `schema.prisma` changes to the local database. |
+| `pnpm run db:push` | Pushes schema state directly to the DB without migration history. |
+| `pnpm run db:seed` | Populates the database using `prisma/seed.ts`. |
+| `pnpm run db:reset` | Drops the database, applies all migrations, and re-runs the seed. |
+| `pnpm run db:studio` | Opens the Prisma GUI to explore your database tables. |
