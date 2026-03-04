@@ -4,219 +4,23 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
+// ============================================================
+// PUBLIC FORMS & SUBMISSIONS
+// ============================================================
 
-model User {
-  // basic user details
-  id          String            @id @unique @default(uuid())
-  roll_number Int?              @unique
-  name        String
-  email       String            @unique
-  password    String
-  role        user_role         @default(MEMBER)
-  branch      branch_options?
-  batch       String?
-  position    position_options?
-  department  cell_dept[]
-  joined      DateTime          @default(now())
-  imageURL    String?
-  linkedIn    String?
-  github      String?
-  instagram   String?
-
-  // notices
-  notices Notice[] @relation(name: "notice-posted")
-
-  // events
-  events_created      Events[] @relation("event_creator")
-  events_participated Events[] @relation(name: "event_participant")
-  first_prize         Events[] @relation(name: "first_prize")
-  second_prize        Events[] @relation(name: "second_prize")
-  third_prize         Events[] @relation(name: "third_prize")
-
-
-  // workshops
-  workshops_created Workshop[] @relation(name: "workshop-creator")
-
-  // startup ideas & discussion
-  ideas_posted   StartupIdea[]
-  idea_comments  IdeaComment[]
-  idea_upvotes   IdeaUpvote[]
-}
-
-model Notice {
-  notice_id String     @id @default(uuid())
-  headline  String
-  body      String
-  postedOn  DateTime   @default(now())
-  category  notice_cat
-  user_id   String
-  link      String?
-  is_active Boolean    @default(true)
-  is_pinned Boolean    @default(false)
-  postedBy  User       @relation(name: "notice-posted", fields: [user_id], references: [id])
-}
-
-// Events -> Upcoming, Current, Past (filtered by status)
-model Events {
-  event_id              String       @id @default(uuid())
-  eventName             String       @unique
-  conductedBy           String
-  conductedOn           DateTime
-  registration_deadline DateTime
-  venue                 String
-  description           String
-  prize                 String?
-  imageURL              String?
-  status                event_status @default(UPCOMING)
-  creator_id            String
-  min_team_size         Int          @default(1)
-  max_team_size         Int          @default(1)
-  is_team_event         Boolean      @default(false)
-
-  first_prize_id  String?
-  second_prize_id String?
-  third_prize_id  String?
-
-  // for outside college participants
-  first_prize_name  String?
-  second_prize_name String?
-  third_prize_name  String?
-
-  users_participated User[] @relation(name: "event_participant")
-
-  createdBy    User  @relation("event_creator", fields: [creator_id], references: [id])
-  first_prize  User? @relation(name: "first_prize", fields: [first_prize_id], references: [id])
-  second_prize User? @relation(name: "second_prize", fields: [second_prize_id], references: [id])
-  third_prize  User? @relation(name: "third_prize", fields: [third_prize_id], references: [id])
-
-  // alternate registration strategy
-  external_registration_link String?
-}
-
-
-// Workshop Tracker (admin & super admin only)
-// Designed as an admin checklist/tracker — exportable to CSV
-model Workshop {
-  workshop_id    String          @id @default(uuid())
-  workshop_name  String
-  description    String?
-  primary_lead   String          // name of the person leading this workshop
-  date           DateTime
-  venue          String?
-  status         workshop_status @default(PENDING)
-  speaker        String?         // external or internal speaker name
-  budget         Float?          // estimated budget
-  expected_count Int?            // expected number of attendees
-  doc_link       String?         // Google Doc / Notion link for planning
-
-  // admin checklist
-  noc_obtained       Boolean @default(false) // No Objection Certificate
-  room_booked        Boolean @default(false)
-  gate_pass_done     Boolean @default(false)
-  refreshments_done  Boolean @default(false)
-  poster_ready       Boolean @default(false)
-  social_media_done  Boolean @default(false) // posted on socials
-  feedback_collected Boolean @default(false)
-
-  remarks    String? // any notes from admin
-  creator_id String
-  created_at DateTime @default(now())
-  updated_at DateTime @default(now()) @updatedAt
-
-  createdBy User @relation(name: "workshop-creator", fields: [creator_id], references: [id])
-}
-
-// Discussion and Startup Ideas
-model StartupIdea {
-  idea_id    String        @id @default(uuid())
-  title      String
-  pitch      String // elevator pitch / description
-  category   idea_category @default(OTHER)
-  stage      idea_stage    @default(IDEA)
-  author_id  String
-  imageURL   String?
-  is_active  Boolean       @default(true)
-  created_at DateTime      @default(now())
-
-  author   User          @relation(fields: [author_id], references: [id])
-  comments IdeaComment[]
-  upvotes  IdeaUpvote[]
-}
-
-model IdeaComment {
-  comment_id String   @id @default(uuid())
-  body       String
-  idea_id    String
-  author_id  String
-  parent_id  String? // null = top-level comment, set for replies
-  created_at DateTime @default(now())
-
-  idea    StartupIdea  @relation(fields: [idea_id], references: [idea_id])
-  author  User         @relation(fields: [author_id], references: [id])
-  parent  IdeaComment? @relation("comment-replies", fields: [parent_id], references: [comment_id])
-  replies IdeaComment[] @relation("comment-replies")
-}
-
-model IdeaUpvote {
+// Frontend Application Form (e.g., "Join the Cell")
+model Application {
   id        String   @id @default(uuid())
-  idea_id   String
-  user_id   String
-  created_at DateTime @default(now())
-
-  idea StartupIdea @relation(fields: [idea_id], references: [idea_id])
-  user User        @relation(fields: [user_id], references: [id])
-
-  @@unique([idea_id, user_id]) // one upvote per user per idea
-}
-
-// Achievements
-model Achievement {
-  id          Int      @id @default(autoincrement())
-  title       String
-  description String?
-  category    String? // e.g. "Competition Win", "Startup Funded", "Incubation"
-  achiever    String? // name of person/team
-  imageURL    String?
-  date        DateTime?
-  created_at  DateTime @default(now())
-}
-
-// Sponsors
-model Sponsor {
-  id        String   @id @default(cuid())
   name      String
-  event     String? // which event they sponsored, if any
-  link      String? // Optional Link
-  about     String? // Optional About
-  imageUrl  String? // for logos
-  year      Int?
-  is_active Boolean  @default(true)
+  email     String
+  program   String
+  status    String   @default("PENDING")
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 }
 
-// Gallery and images
-model Album {
-  id        String        @id @default(cuid())
-  name      String        @unique
-  images    AlbumImages[]
-  createdAt DateTime      @default(now())
-}
-
-model AlbumImages {
-  id      String @id @default(cuid())
-  url     String
-  caption String?
-  albumId String
-  album   Album  @relation(fields: [albumId], references: [id])
-}
-
-
-
-// Contact Us form submissions
+// Contact Us form submissions from the landing page
 model ContactMessage {
   id         String    @id @default(uuid())
   name       String
@@ -228,7 +32,231 @@ model ContactMessage {
   created_at DateTime  @default(now())
 }
 
+// ============================================================
+// CORE ENTITIES
+// ============================================================
 
+model User {
+  // Basic user details
+  id          String            @id @unique @default(uuid())
+  roll_number Int?              @unique // Optional for EXTERNAL users
+  name        String
+  email       String            @unique
+  password    String
+  role        user_role         @default(MEMBER)
+  
+  // Academic & Cell details
+  branch      branch_options?
+  batch       String?
+  position    position_options?
+  department  cell_dept[]
+  joined      DateTime          @default(now())
+  
+  // Public Profile / Social Links
+  imageURL    String?
+  linkedIn    String?
+  github      String?
+  instagram   String?
+
+  // --- RELATIONS ---
+  // Notices
+  notices             Notice[]      @relation(name: "notice-posted")
+
+  // Events
+  events_created      Events[]      @relation("event_creator")
+  events_participated Events[]      @relation(name: "event_participant")
+  first_prize         Events[]      @relation(name: "first_prize")
+  second_prize        Events[]      @relation(name: "second_prize")
+  third_prize         Events[]      @relation(name: "third_prize")
+
+  // Workshops
+  workshops_created   Workshop[]    @relation(name: "workshop-creator")
+
+  // Startup Ideas & Discussion
+  ideas_posted        StartupIdea[]
+  idea_comments       IdeaComment[]
+  idea_upvotes        IdeaUpvote[]
+}
+
+// System or Cell notices posted by Admins/Users
+model Notice {
+  notice_id String     @id @default(uuid())
+  headline  String
+  body      String
+  postedOn  DateTime   @default(now())
+  category  notice_cat
+  user_id   String
+  link      String?
+  is_active Boolean    @default(true)
+  is_pinned Boolean    @default(false)
+  
+  postedBy  User       @relation(name: "notice-posted", fields: [user_id], references: [id])
+}
+
+// Events -> Upcoming, Current, Past (filtered by status)
+model Events {
+  event_id                   String       @id @default(uuid())
+  eventName                  String       @unique
+  conductedBy                String
+  conductedOn                DateTime
+  registration_deadline      DateTime
+  venue                      String
+  description                String
+  prize                      String?
+  imageURL                   String?
+  status                     event_status @default(UPCOMING)
+  creator_id                 String
+  min_team_size              Int          @default(1)
+  max_team_size              Int          @default(1)
+  is_team_event              Boolean      @default(false)
+
+  // Internal College Winners
+  first_prize_id             String?
+  second_prize_id            String?
+  third_prize_id             String?
+
+  // External Participants / Outside College Winners
+  first_prize_name           String?
+  second_prize_name          String?
+  third_prize_name           String?
+
+  // Alternate registration strategy (e.g., Unstop, Google Forms)
+  external_registration_link String?
+
+  // Relations
+  users_participated         User[]       @relation(name: "event_participant")
+  createdBy                  User         @relation("event_creator", fields: [creator_id], references: [id])
+  first_prize                User?        @relation(name: "first_prize", fields: [first_prize_id], references: [id])
+  second_prize               User?        @relation(name: "second_prize", fields: [second_prize_id], references: [id])
+  third_prize                User?        @relation(name: "third_prize", fields: [third_prize_id], references: [id])
+}
+
+// Workshop Tracker (Admin & Super Admin only)
+// Designed as an internal admin checklist/tracker — exportable to CSV
+model Workshop {
+  workshop_id        String          @id @default(uuid())
+  workshop_name      String
+  description        String?
+  primary_lead       String          // Name of the person leading this workshop
+  date               DateTime
+  venue              String?
+  status             workshop_status @default(PENDING)
+  speaker            String?         // External or internal speaker name
+  budget             Float?          // Estimated budget
+  expected_count     Int?            // Expected number of attendees
+  doc_link           String?         // Google Doc / Notion link for planning
+
+  // Admin Checklist
+  noc_obtained       Boolean         @default(false) // No Objection Certificate
+  room_booked        Boolean         @default(false)
+  gate_pass_done     Boolean         @default(false)
+  refreshments_done  Boolean         @default(false)
+  poster_ready       Boolean         @default(false)
+  social_media_done  Boolean         @default(false) // Posted on socials
+  feedback_collected Boolean         @default(false)
+
+  remarks            String?         // Any notes from admin
+  creator_id         String
+  created_at         DateTime        @default(now())
+  updated_at         DateTime        @default(now()) @updatedAt
+
+  createdBy          User            @relation(name: "workshop-creator", fields: [creator_id], references: [id])
+}
+
+// ============================================================
+// COMMUNITY & DISCUSSION
+// ============================================================
+
+// Discussion and Startup Ideas Board
+model StartupIdea {
+  idea_id    String        @id @default(uuid())
+  title      String
+  pitch      String        // Elevator pitch / short description
+  category   idea_category @default(OTHER)
+  stage      idea_stage    @default(IDEA)
+  author_id  String
+  imageURL   String?
+  is_active  Boolean       @default(true)
+  created_at DateTime      @default(now())
+
+  author     User          @relation(fields: [author_id], references: [id])
+  comments   IdeaComment[]
+  upvotes    IdeaUpvote[]
+}
+
+// Nested comments for Startup Ideas
+model IdeaComment {
+  comment_id String        @id @default(uuid())
+  body       String
+  idea_id    String
+  author_id  String
+  parent_id  String?       // Null = top-level comment, Set = reply to another comment
+  created_at DateTime      @default(now())
+
+  idea       StartupIdea   @relation(fields: [idea_id], references: [idea_id])
+  author     User          @relation(fields: [author_id], references: [id])
+  parent     IdeaComment?  @relation("comment-replies", fields: [parent_id], references: [comment_id])
+  replies    IdeaComment[] @relation("comment-replies")
+}
+
+// Upvote tracking for Ideas (ensures 1 upvote per user per idea)
+model IdeaUpvote {
+  id         String      @id @default(uuid())
+  idea_id    String
+  user_id    String
+  created_at DateTime    @default(now())
+
+  idea       StartupIdea @relation(fields: [idea_id], references: [idea_id])
+  user       User        @relation(fields: [user_id], references: [id])
+
+  @@unique([idea_id, user_id]) // Composite unique constraint
+}
+
+// ============================================================
+// CELL SHOWCASE & CONFIG
+// ============================================================
+
+// Achievements timeline
+model Achievement {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  category    String?   // e.g. "Competition Win", "Startup Funded", "Incubation"
+  achiever    String?   // Name of person/team
+  imageURL    String?
+  date        DateTime?
+  created_at  DateTime  @default(now())
+}
+
+// Event Sponsors and Partners
+model Sponsor {
+  id        String   @id @default(cuid())
+  name      String
+  event     String?  // Which event they sponsored, if any
+  link      String?  
+  about     String?  
+  imageUrl  String?  // For logos
+  year      Int?
+  is_active Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Gallery and Image Albums
+model Album {
+  id        String        @id @default(cuid())
+  name      String        @unique
+  images    AlbumImages[]
+  createdAt DateTime      @default(now())
+}
+
+model AlbumImages {
+  id      String  @id @default(cuid())
+  url     String
+  caption String?
+  albumId String
+  album   Album   @relation(fields: [albumId], references: [id])
+}
 
 // Temporary key value store (site config, hero text, social links, etc.)
 model KeyValue {
@@ -244,7 +272,7 @@ model KeyValue {
 // ============================================================
 
 enum user_role {
-  SUPER_ADMIN // exactly 1, enforced at app layer
+  SUPER_ADMIN // Exactly 1, enforced at app layer
   ADMIN
   MEMBER
   EXTERNAL
@@ -323,4 +351,3 @@ enum notice_cat {
   Achievement
   Urgent
 }
-
