@@ -3,9 +3,10 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
 
 model Application {
   id        String   @id @default(uuid())
@@ -16,19 +17,291 @@ model Application {
   createdAt DateTime @default(now())
 }
 
-model ContactMessage {
-  id        String   @id @default(uuid())
-  name      String
-  email     String
-  message   String
-  createdAt DateTime @default(now())
+model User {
+  id                  String            @id @unique @default(uuid())
+  roll_number         Int?              @unique
+  name                String
+  email               String            @unique
+  password            String
+  role                user_role         @default(MEMBER)
+  branch              branch_options?
+  batch               String?
+  position            position_options?
+  department          cell_dept[]
+  joined              DateTime          @default(now())
+  imageURL            String?
+  linkedIn            String?
+  github              String?
+  instagram           String?
+
+  notices             Notice[]          @relation(name: "notice-posted")
+  events_created      Events[]          @relation("event_creator")
+  events_participated Events[]          @relation(name: "event_participant")
+  first_prize         Events[]          @relation(name: "first_prize")
+  second_prize        Events[]          @relation(name: "second_prize")
+  third_prize         Events[]          @relation(name: "third_prize")
+  workshops_created   Workshop[]        @relation(name: "workshop-creator")
+  ideas_posted        StartupIdea[]
+  idea_comments       IdeaComment[]
+  idea_upvotes        IdeaUpvote[]
 }
 
-model Event {
-  id          String   @id @default(uuid())
-  name        String
-  description String
-  date        DateTime
-  location    String
-  createdAt   DateTime @default(now())
+model Notice {
+  notice_id String     @id @default(uuid())
+  headline  String
+  body      String
+  postedOn  DateTime   @default(now())
+  category  notice_cat
+  user_id   String
+  link      String?
+  is_active Boolean    @default(true)
+  is_pinned Boolean    @default(false)
+  postedBy  User       @relation(name: "notice-posted", fields: [user_id], references: [id])
+}
+
+model Events {
+  event_id                   String       @id @default(uuid())
+  eventName                  String       @unique
+  conductedBy                String
+  conductedOn                DateTime
+  registration_deadline      DateTime
+  venue                      String
+  description                String
+  prize                      String?
+  imageURL                   String?
+  status                     event_status @default(UPCOMING)
+  creator_id                 String
+  min_team_size              Int          @default(1)
+  max_team_size              Int          @default(1)
+  is_team_event              Boolean      @default(false)
+
+  first_prize_id             String?
+  second_prize_id            String?
+  third_prize_id             String?
+
+  first_prize_name           String?
+  second_prize_name          String?
+  third_prize_name           String?
+
+  external_registration_link String?
+
+  users_participated         User[]       @relation(name: "event_participant")
+  createdBy                  User         @relation("event_creator", fields: [creator_id], references: [id])
+  first_prize                User?        @relation(name: "first_prize", fields: [first_prize_id], references: [id])
+  second_prize               User?        @relation(name: "second_prize", fields: [second_prize_id], references: [id])
+  third_prize                User?        @relation(name: "third_prize", fields: [third_prize_id], references: [id])
+}
+
+model Workshop {
+  workshop_id        String          @id @default(uuid())
+  workshop_name      String
+  description        String?
+  primary_lead       String
+  date               DateTime
+  venue              String?
+  status             workshop_status @default(PENDING)
+  speaker            String?
+  budget             Float?
+  expected_count     Int?
+  doc_link           String?
+
+  noc_obtained       Boolean         @default(false)
+  room_booked        Boolean         @default(false)
+  gate_pass_done     Boolean         @default(false)
+  refreshments_done  Boolean         @default(false)
+  poster_ready       Boolean         @default(false)
+  social_media_done  Boolean         @default(false)
+  feedback_collected Boolean         @default(false)
+
+  remarks            String?
+  creator_id         String
+  created_at         DateTime        @default(now())
+  updated_at         DateTime        @default(now()) @updatedAt
+
+  createdBy          User            @relation(name: "workshop-creator", fields: [creator_id], references: [id])
+}
+
+model StartupIdea {
+  idea_id    String        @id @default(uuid())
+  title      String
+  pitch      String
+  category   idea_category @default(OTHER)
+  stage      idea_stage    @default(IDEA)
+  author_id  String
+  imageURL   String?
+  is_active  Boolean       @default(true)
+  created_at DateTime      @default(now())
+
+  author     User          @relation(fields: [author_id], references: [id])
+  comments   IdeaComment[]
+  upvotes    IdeaUpvote[]
+}
+
+model IdeaComment {
+  comment_id String        @id @default(uuid())
+  body       String
+  idea_id    String
+  author_id  String
+  parent_id  String?
+  created_at DateTime      @default(now())
+
+  idea       StartupIdea   @relation(fields: [idea_id], references: [idea_id])
+  author     User          @relation(fields: [author_id], references: [id])
+  parent     IdeaComment?  @relation("comment-replies", fields: [parent_id], references: [comment_id])
+  replies    IdeaComment[] @relation("comment-replies")
+}
+
+model IdeaUpvote {
+  id         String      @id @default(uuid())
+  idea_id    String
+  user_id    String
+  created_at DateTime    @default(now())
+
+  idea       StartupIdea @relation(fields: [idea_id], references: [idea_id])
+  user       User        @relation(fields: [user_id], references: [id])
+
+  @@unique([idea_id, user_id])
+}
+
+model Achievement {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  category    String?
+  achiever    String?
+  imageURL    String?
+  date        DateTime?
+  created_at  DateTime  @default(now())
+}
+
+model Sponsor {
+  id        String   @id @default(cuid())
+  name      String
+  event     String?
+  link      String?
+  about     String?
+  imageUrl  String?
+  year      Int?
+  is_active Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Album {
+  id        String        @id @default(cuid())
+  name      String        @unique
+  images    AlbumImages[]
+  createdAt DateTime      @default(now())
+}
+
+model AlbumImages {
+  id      String  @id @default(cuid())
+  url     String
+  caption String?
+  albumId String
+  album   Album   @relation(fields: [albumId], references: [id])
+}
+
+model ContactMessage {
+  id         String    @id @default(uuid())
+  name       String
+  email      String
+  subject    String
+  message    String
+  is_read    Boolean   @default(false)
+  replied_at DateTime?
+  created_at DateTime  @default(now())
+}
+
+model KeyValue {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum user_role {
+  SUPER_ADMIN
+  ADMIN
+  MEMBER
+  EXTERNAL
+}
+
+enum event_status {
+  UPCOMING
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+enum workshop_status {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum idea_category {
+  TECH
+  SOCIAL_IMPACT
+  FINTECH
+  HEALTHTECH
+  EDTECH
+  AGRITECH
+  ECOMMERCE
+  OTHER
+}
+
+enum idea_stage {
+  IDEA
+  PROTOTYPE
+  MVP
+  LAUNCHED
+}
+
+enum branch_options {
+  AIML
+  MNC
+  CSE
+  IT
+  ECE
+  EE
+  ME
+  CE
+  IIOT
+  PIE
+  VLSI
+  BArch
+  Robotics
+  ESE
+}
+
+enum position_options {
+  Member
+  President
+  VicePresident
+  Secretary
+  JointSecretary
+  CorporateHead
+  MediaHead
+  TechHead
+}
+
+enum cell_dept {
+  Corporate
+  Technical
+  Media
+}
+
+enum notice_cat {
+  General
+  Event
+  Workshop
+  Achievement
+  Urgent
 }
