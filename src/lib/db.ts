@@ -1,15 +1,16 @@
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
 
-const prismaClientSingleton = () => {
-    return new PrismaClient()
-}
+// Setup the Prisma 7 Postgres Adapter
+const adapter = new PrismaPg({
+    connectionString: process.env.DATABASE_URL!
+});
 
-type PrismaClientSingleton = ReturnType<typeof prismaClientSingleton>
-
+// Cache the Prisma instance in development to prevent connection pooling errors during hot-reloads
 const globalForPrisma = globalThis as unknown as {
-    prisma: PrismaClientSingleton | undefined
-}
+    prisma: PrismaClient | undefined;
+};
 
-export const prisma = globalForPrisma.prisma ?? prismaClientSingleton()
+export const prisma = globalForPrisma.prisma ?? new PrismaClient({ adapter });
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
