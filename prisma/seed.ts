@@ -58,26 +58,7 @@ async function main() {
 
     console.log("Users seeded (Super Admin, Admin, Member)");
 
-    // ── 2. Startup Cell Member (Public Profile) ───────────
-
-    await prisma.startupCellMember.createMany({
-        data: [
-            {
-                name: "Super Admin",
-                email: "superadmin@startupcell.in",
-                roll_number: 100001,
-                position: "President",
-                department: ["Corporate"],
-                branch: "CSE",
-                batch: "2023-2027",
-                description: "Founder and President of the Startup Cell.",
-            },
-        ],
-        skipDuplicates: true,
-    });
-    console.log("Public member profile seeded");
-
-    // ── 3. Event ──────────────────────────────────────────
+    // ── 2. Event ──────────────────────────────────────────
 
     const event = await prisma.events.upsert({
         where: { eventName: "Startup Weekend 2026" },
@@ -99,7 +80,7 @@ async function main() {
     });
     console.log("Event seeded");
 
-    // ── 4. Notice ─────────────────────────────────────────
+    // ── 3. Notice ─────────────────────────────────────────
 
     await prisma.notice.create({
         data: {
@@ -107,12 +88,12 @@ async function main() {
             body: "We are excited to launch our website.",
             category: "General",
             is_pinned: true,
-            userID: superAdmin.id,
+            user_id: superAdmin.id,
         },
     });
     console.log("Notice seeded");
 
-    // ── 5. Workshop (Tracker) ─────────────────────────────
+    // ── 4. Workshop (Tracker) ─────────────────────────────
 
     await prisma.workshop.create({
         data: {
@@ -130,7 +111,7 @@ async function main() {
     });
     console.log("Workshop tracker seeded");
 
-    // ── 6. Startup Idea ───────────────────────────────────
+    // ── 5. Startup Idea ───────────────────────────────────
 
     const idea = await prisma.startupIdea.create({
         data: {
@@ -143,7 +124,7 @@ async function main() {
     });
     console.log("Startup Idea seeded");
 
-    // ── 7. Site Config ────────────────────────────────────
+    // ── 6. Site Config ────────────────────────────────────
 
     const siteConfig = [
         { key: "site_name", value: "Startup Cell" },
