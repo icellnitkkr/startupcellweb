@@ -52,7 +52,7 @@ export default function LoginPage() {
                         </div>
 
                         {/* FORM */}
-                        <form className="space-y-7" onSubmit={handleSubmit}>
+                        <form className="space-y-6" onSubmit={handleSubmit}>
 
                             {/* Roll Number */}
                             <div>
@@ -60,15 +60,15 @@ export default function LoginPage() {
                                     Roll Number
                                 </label>
 
-                                <div className="relative">
-                                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                                <div className="flex items-center w-full px-5 py-4 bg-black/40 border border-gray-700 rounded-xl focus-within:border-yellow-400 focus-within:ring-1 focus-within:ring-yellow-400 transition">
+                                    <User className="w-5 h-5 text-gray-400 shrink-0 mr-3" />
 
                                     <input
                                         type="text"
                                         placeholder="Enter your roll number"
                                         value={rollNumber}
                                         onChange={(e) => setRollNumber(e.target.value)}
-                                        className="w-full pl-12 pr-4 py-3 bg-black/40 border border-gray-700 rounded-xl focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none transition"
+                                        className="w-full bg-transparent outline-none text-white placeholder:text-gray-500"
                                     />
                                 </div>
                             </div>
@@ -79,33 +79,35 @@ export default function LoginPage() {
                                     Password
                                 </label>
 
-                                <div className="relative">
-                                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                                <div className="flex items-center w-full px-5 py-4 bg-black/40 border border-gray-700 rounded-xl focus-within:border-yellow-400 focus-within:ring-1 focus-within:ring-yellow-400 transition">
+                                    <Lock className="w-5 h-5 text-gray-400 shrink-0 mr-3" />
 
                                     <input
                                         type="password"
                                         placeholder="Enter your password"
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
-                                        className="w-full pl-12 pr-4 py-3 bg-black/40 border border-gray-700 rounded-xl focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none transition"
+                                        className="w-full bg-transparent outline-none text-white placeholder:text-gray-500"
                                     />
                                 </div>
                             </div>
 
                             {error && (
-                                <div className="text-red-400 text-sm text-center bg-red-900/20 py-2 rounded-lg">
+                                <div className="text-red-400 text-sm text-center bg-red-900/20 py-3 rounded-lg">
                                     {error}
                                 </div>
                             )}
 
                             {/* Button */}
-                            <motion.button
-                                whileHover={{ scale: 1.03 }}
-                                whileTap={{ scale: 0.97 }}
-                                className="w-full bg-gradient-to-r from-yellow-500 to-yellow-300 text-black font-bold py-3 rounded-full shadow-[0_0_20px_rgba(234,179,8,0.6)]"
-                            >
-                                Sign In
-                            </motion.button>
+                            <div className="pt-4">
+                                <motion.button
+                                    whileHover={{ scale: 1.03 }}
+                                    whileTap={{ scale: 0.97 }}
+                                    className="w-full bg-gradient-to-r from-yellow-500 to-yellow-300 text-black font-bold py-4 rounded-full shadow-[0_0_20px_rgba(234,179,8,0.6)]"
+                                >
+                                    Sign In
+                                </motion.button>
+                            </div>
                         </form>
 
                         {/* Links */}
