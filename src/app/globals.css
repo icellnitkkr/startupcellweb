@@ -3,6 +3,7 @@
 @theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --shadow-glow: 0 0 20px rgba(234, 179, 8, 0.3);
 }
 
 @layer base {
@@ -15,16 +16,69 @@
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: inherit;
   overflow-x: hidden;
 }
 
-/* Custom Utilities for Glow Effects */
+/* WORD SLIDER */
+
+@keyframes wordScroll {
+  0% { transform: translateY(0); }
+
+  10% { transform: translateY(0); }   /* pause */
+
+  20% { transform: translateY(-1em); } 
+
+  30% { transform: translateY(-1em); } /* pause */
+
+  40% { transform: translateY(-2em); }
+
+  50% { transform: translateY(-2em); } /* pause */
+
+  60% { transform: translateY(-3em); }
+
+  70% { transform: translateY(-3em); } /* pause */
+
+  80% { transform: translateY(-4em); }
+
+  90% { transform: translateY(-4em); } /* pause */
+
+  100% { transform: translateY(0); }
+}
+
+.wrapper {
+  animation: wordScroll 10s ease-in-out infinite;
+}
+
+.slide {
+  height: 1em;
+  line-height: 1em;
+}
+@keyframes heroFade {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-text {
+  animation: heroFade 1s ease-out;
+}
+
 @layer utilities {
-  .text-glow {
-    text-shadow: 0 0 10px rgba(250, 204, 21, 0.5);
-  }
-  .box-glow {
-    box-shadow: 0 0 15px rgba(250, 204, 21, 0.5);
-  }
+
+
+/* glow utilities */
+
+.text-glow {
+  text-shadow: 0 0 10px rgba(250, 204, 21, 0.5);
+}
+
+.box-glow {
+  box-shadow: 0 0 15px rgba(250, 204, 21, 0.5);
+}
+
 }
