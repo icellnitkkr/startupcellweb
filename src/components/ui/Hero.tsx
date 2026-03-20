@@ -16,12 +16,12 @@ export default function Hero() {
   }, [words]);
 
   return (
-    <section className=" hero-text relative w-full min-h-[60vh] flex flex-col justify-center px-6 md:px-20 pt-10 pb-20 z-10">
+    <section className=" hero-text relative w-full min-h-[60vh] flex flex-col justify-center px-6 md:px-10 pt-10 pb-20 z-10">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
-        className="max-w-3xl"
+        className="max-w-xl"
       >
         <h1 className="max-w-4xl text-4xl sm:text-5xl md:text-7xl font-bold text-white tracking-tight mb-6 flex flex-col md:flex-row md:items-center leading-tight flex-wrap">
           {/* Static text */}
